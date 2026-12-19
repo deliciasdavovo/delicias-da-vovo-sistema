@@ -1,13 +1,14 @@
+import type { CashSession } from "./cash.ts";
 export type Unit = "Matriz" | "Vila Nova";
 export type Payment = "Dinheiro" | "Pix" | "Débito" | "Crédito";
 export type Product = { id: string; name: string; category: string; cents: number };
 export type Sector = "Mesa" | "Balcão" | "Buffet";
 export type CartItem = { product: Product; qty: number; sector?: Sector };
 export type Ticket = { id: string; number: string; unit: Unit; openedAt: string; items: CartItem[] };
-export type DemoState = { sales: Sale[]; tickets: Ticket[] };
+export type DemoState = { sales: Sale[]; tickets: Ticket[]; cashSessions?: CashSession[] };
 export const demoCustomers = ["Consumidor não identificado", "Cliente teste A", "Cliente teste B", "Empresa teste"] as const;
 export type DemoCustomer = typeof demoCustomers[number];
-export type Sale = { id: string; unit: Unit; at: string; items: CartItem[]; method: Payment; total: number; fiscalStatus: "DEMO_NAO_FISCAL"; ticketNumber?: string; customer?: DemoCustomer };
+export type Sale = { id: string; unit: Unit; at: string; items: CartItem[]; method: Payment; total: number; fiscalStatus: "DEMO_NAO_FISCAL"; ticketNumber?: string; customer?: DemoCustomer; cashSessionId?: string };
 
 export const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
 export const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -19,9 +20,10 @@ export function cartTotal(items: readonly CartItem[]): number {
     return next;
   }, 0);
 }
-export function addProduct(items: readonly CartItem[], product: Product): CartItem[] {
+export function addProduct(items: readonly CartItem[], product: Product, qty = 1): CartItem[] {
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > 100000) throw new Error("Quantidade de lançamento inválida.");
   const found = items.find(i => i.product.id === product.id);
-  return found ? items.map(i => i.product.id === product.id ? { ...i, qty: i.qty + 1 } : i) : [...items, { product, qty: 1 }];
+  return found ? items.map(i => i.product.id === product.id ? { ...i, qty: i.qty + qty } : i) : [...items, { product, qty }];
 }
 export function changeQty(items: readonly CartItem[], id: string, delta: number): CartItem[] {
   if (!Number.isSafeInteger(delta)) throw new Error("Quantidade inválida");
@@ -39,9 +41,10 @@ export function openTicket(tickets: readonly Ticket[], unit: Unit, number: strin
   if (tickets.some(t => t.unit === unit && t.number === normalized)) throw new Error("Essa comanda já está aberta nesta unidade.");
   return { id, number: normalized, unit, openedAt: at, items: [] };
 }
-export function addTicketProduct(items: readonly CartItem[], product: Product, sector: Sector): CartItem[] {
+export function addTicketProduct(items: readonly CartItem[], product: Product, sector: Sector, qty = 1): CartItem[] {
+  if (!Number.isSafeInteger(qty) || qty < 1 || qty > 100000) throw new Error("Quantidade de lançamento inválida.");
   const found = items.find(i => i.product.id === product.id && i.sector === sector);
-  return found ? items.map(i => i === found ? { ...i, qty: i.qty + 1 } : i) : [...items, { product, qty: 1, sector }];
+  return found ? items.map(i => i === found ? { ...i, qty: i.qty + qty } : i) : [...items, { product, qty, sector }];
 }
 export function changeTicketQty(items: readonly CartItem[], id: string, sector: Sector | undefined, delta: number): CartItem[] {
   if (!Number.isSafeInteger(delta)) throw new Error("Quantidade inválida");
@@ -51,5 +54,5 @@ export function settleTicket(state: DemoState, ticketId: string, unit: Unit, sal
   const ticket = state.tickets.find(t => t.id === ticketId && t.unit === unit);
   if (!ticket) throw new Error("Comanda não encontrada nesta unidade.");
   const sale = { ...createDemoSale(saleId, unit, ticket.items, method, at, customer), ticketNumber: ticket.number };
-  return { sales: [sale, ...state.sales], tickets: state.tickets.filter(t => t.id !== ticketId) };
+  return { ...state, sales: [sale, ...state.sales], tickets: state.tickets.filter(t => t.id !== ticketId) };
 }

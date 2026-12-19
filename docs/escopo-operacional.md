@@ -17,7 +17,7 @@ Referências de produto: vídeo explicativo e fotos de telas enviados pela gesto
 | --- | --- | --- |
 | Visão geral | Unidade, período, faturamento, vendas por hora, formas de pagamento, ticket médio, caixas e comandas | Protótipo local, sem filtro de período |
 | Comandas | Fichas numeradas, origens, mesa, transferência, leitura de código, fechamento e liberação | Abertura, itens por setor e fechamento simulado locais |
-| PDV | Venda avulsa, busca/código de barras, múltiplos meios de pagamento, sangria, suprimento, abertura/fechamento, permissões | Venda avulsa e simulação de um meio |
+| PDV | Venda avulsa, busca/código de barras, múltiplos meios de pagamento, sangria, suprimento, abertura/fechamento, permissões | Venda avulsa, código/quantidade inteira, caixa de teste com abertura/conferência e um meio simulado |
 | Salão e produção | Mapa de mesas, app de atendente, cardápio, roteamento a estações, fila de preparação | Planejado |
 | Balanças | Peso, tara, preço por kg, etiqueta/código de barras, integração conforme modelos disponíveis | Planejado, sem cálculo por peso |
 | Totem | Consulta de comanda, pagamento, comprovantes, controle de acesso do gerente e monitoramento | Planejado |
@@ -55,3 +55,10 @@ Fluxo próprio: orçamento editável → confirmação → produção → pronto
 Referência adicional: Reel de ~35 segundos enviado pela gestora, demonstração de ranking dos produtos e clientes com faturamento, quantidade, participação, ticket médio e discussão sobre impacto do preço em itens de alto giro. Não é prova de que um aumento de preço sempre aumentará receita: demanda, concorrência, custos e impostos podem mudar.
 
 Requisitos próprios: filtros de período e unidade, ranking Top 10/20/50 por faturamento ou quantidade, participação sobre o total completo (não apenas o ranking limitado), curva ABC sobre receita acumulada e clientes por vendas/ticket. Classificação ABC no protótipo mantém o item que cruza a faixa de 80%/95% na classe anterior. Simulação de reajuste calcula cenário matemático sobre faturamento histórico com volume constante, sem modificar o catálogo nem prever margem ou demanda. Dados de clientes no checkout são identidades fictícias selecionáveis; venda anônima agrupa como consumidor não identificado. Encomendas ainda não entram nos relatórios porque não representam vendas ou pagamentos efetivos. Na versão real, quantidades de itens em kg/unidades, cadastro de clientes, receita líquida, descontos/devoluções, custo, margem, rastreio e filtros de unidade deverão ser tratados pelo backend.
+
+
+## Frente de caixa ágil
+
+Reel adicional de ~52 segundos enviado pela gestora: demonstração de tela de caixa com identificação de operador, abertura, cliente/CPF-CNPJ fiscal, contador, subtotal/desconto/total, leitura de ficha/produto, atalhos de teclado, indicadores de servidor e TEF e alerta de rejeição fiscal. O comentário enfatiza simplicidade operacional e treinamento rápido. Não inferimos que o vídeo comprova funcionamento offline ou nenhuma integração específica de balança.
+
+Versão própria: caixa demonstrativo 01 por unidade, operador e fundo de abertura fictícios, vinculação de vendas à sessão, conferência separada por forma de pagamento e diferença entre dinheiro esperado e contado. Lançamento rápido por código interno de exemplo (modo produto) ou número de comanda aberta (modo comanda), quantidade inteira, contador e atalhos F7 busca, F8 limpar código, F12 iniciar pagamento (o navegador pode reservar teclas; botões são alternativa). O total do caixa não se confunde com faturamento histórico. Requisitos pendentes: autenticação do operador, múltiplos terminais e sessão no backend, auditoria de sangria/suprimento e cancelamento, descontos por item/total com rateio e permissões, CPF/CNPJ protegido, pagamento dividido, TEF real, scanner e etiquetas de peso e tara, status fiscal e reimpressão autenticados, operação resiliente com sincronização. Não registrar transações reais no protótipo.

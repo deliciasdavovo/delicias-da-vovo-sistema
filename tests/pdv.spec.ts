@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 test("registra venda simulada e isola histórico por unidade", async ({page}) => {
   await page.goto("/");
   await page.getByRole("button", {name: "Abrir frente de caixa"}).click();
+  await page.getByRole("button",{name:"Abrir caixa de teste"}).click();
   await page.getByRole("textbox", {name: "Pesquisar produtos"}).fill("cafe");
   const cafe = page.locator(".productGrid").getByRole("button", {name:/Café expresso/i});
   await cafe.click();
@@ -53,6 +54,7 @@ test("comanda reúne lançamentos de setores e permanece aberta após recarregar
   await expect(page.getByText("Nenhuma comanda aberta")).toBeVisible();
   await page.getByLabel("Unidade").selectOption("Matriz");
   await page.getByRole("button",{name:/Comanda 027/}).click();
+  await page.getByRole("button",{name:"Abrir caixa de teste"}).click();
   await page.getByRole("button",{name:"Fechar comanda (teste)"}).click();
   await page.getByRole("button",{name:"Confirmar simulação"}).click();
   await page.getByRole("button",{name:"Vendas",exact:true}).click();

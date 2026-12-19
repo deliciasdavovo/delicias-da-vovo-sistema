@@ -1,0 +1,45 @@
+import {test} from "node:test";
+import {strict as assert} from "node:assert";
+import {activeCash,cashSummary,closeCash,openCash,parseCash,registerCashSale} from "./cash.ts";
+import {addProduct,addTicketProduct,openTicket} from "./domain.ts";
+import type {DemoState} from "./domain.ts";
+const initial:DemoState={sales:[],tickets:[]};
+const at="2026-12-19T14:00:00Z";
+const product={id:"101",name:"Café",category:"Cafeteria",cents:650};
+test("fundo de caixa em centavos sem separador de milhar e abertura exclusiva",()=>{
+ assert.equal(parseCash("100,50"),10050);
+ assert.equal(parseCash("0.1"),10);
+ assert.throws(()=>parseCash("1.234,00"));
+ assert.throws(()=>parseCash("-2"));
+ const open=openCash(initial,"Matriz","cash-1","Operador teste A",10000,at);
+ assert.equal(activeCash(open,"Matriz")?.opening,10000);
+ assert.throws(()=>openCash(open,"Matriz","cash-2","Operador teste A",0,at));
+ assert.equal(activeCash(open,"Vila Nova"),undefined);
+ assert.throws(()=>registerCashSale(initial,"Matriz","s",addProduct([],product),"Pix",at));
+});
+test("registra venda e comanda no caixa correto; conferência só soma dinheiro",()=>{
+ let state=openCash(initial,"Matriz","cash-1","Operador teste A",10000,at);
+ state=registerCashSale(state,"Matriz","s1",addProduct([],product,2),"Dinheiro",at);
+ assert.throws(()=>registerCashSale(state,"Matriz","s1",addProduct([],product),"Pix",at));
+ const ticket=openTicket([],"Matriz","027","ticket",at);
+ ticket.items=addTicketProduct([],product,"Mesa",2);
+ state={...state,tickets:[ticket]};
+ state=registerCashSale(state,"Matriz","s2",[],"Pix",at,undefined,"ticket");
+ assert.equal(state.tickets.length,0);
+ assert.equal(state.sales[0].cashSessionId,"cash-1");
+ const summary=cashSummary(activeCash(state,"Matriz")!,state.sales);
+ assert.equal(summary.total,2600);
+ assert.equal(summary.payments.Pix,1300);
+ assert.equal(summary.expected,11300);
+ state=closeCash(state,"Matriz",11200,at);
+ assert.equal(activeCash(state,"Matriz"),undefined);
+ assert.equal(state.cashSessions![0].counted!-state.cashSessions![0].expectedAtClose!,-100);
+ assert.throws(()=>closeCash(state,"Matriz",0,at));
+});
+test("quantidade de lançamento é inteira e preserva o setor",()=>{
+ assert.equal(addProduct([],product,4)[0].qty,4);
+ assert.equal(addProduct(addProduct([],product,4),product,6)[0].qty,10);
+ assert.throws(()=>addProduct([],product,0));
+ assert.throws(()=>addTicketProduct([],product,"Balcão",1.2));
+ assert.equal(addTicketProduct([],product,"Buffet",3)[0].sector,"Buffet");
+});

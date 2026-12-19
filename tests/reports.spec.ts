@@ -2,6 +2,7 @@ import {test,expect} from "@playwright/test";
 test("ranking, clientes fictícios e simulação respeitam a unidade",async({page})=>{
  await page.goto("/");
  await page.getByRole("button",{name:"Abrir frente de caixa"}).click();
+ await page.getByRole("button",{name:"Abrir caixa de teste"}).click();
  await page.getByRole("textbox",{name:"Pesquisar produtos"}).fill("cafe");
  const cafe=page.locator(".productGrid").getByRole("button",{name:/Café expresso/i});
  await cafe.click();await cafe.click();

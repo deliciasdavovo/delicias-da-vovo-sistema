@@ -1,0 +1,25 @@
+import {test,expect} from "@playwright/test";
+test("lançamento rápido, abertura e conferência de caixa de teste",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Abrir frente de caixa"}).click();
+ await page.getByLabel("Fundo de caixa (R$)").fill("100,00");
+ await page.getByRole("button",{name:"Abrir caixa de teste"}).click();
+ await page.getByLabel("Código para lançamento rápido").fill("101");
+ await page.getByLabel("Quantidade para lançamento").fill("2");
+ await page.getByLabel("Código para lançamento rápido").press("Enter");
+ await expect(page.locator(".cart .total")).toContainText("13,00");
+ await page.keyboard.press("F7");
+ await expect(page.getByRole("textbox",{name:"Pesquisar produtos"})).toBeFocused();
+ await page.keyboard.press("F8");
+ await expect(page.getByLabel("Código para lançamento rápido")).toBeFocused();
+ await page.keyboard.press("F12");
+ await page.getByRole("dialog").getByRole("button",{name:"Dinheiro"}).click();
+ await page.getByRole("button",{name:"Confirmar simulação"}).click();
+ await page.getByRole("button",{name:"Conferir e fechar caixa"}).click();
+ await expect(page.locator(".cashNumbers")).toContainText("113,00");
+ await page.getByLabel("Dinheiro contado (R$)").fill("112,00");
+ await page.getByRole("button",{name:"Confirmar fechamento de teste"}).click();
+ await expect(page.locator(".lastCash")).toContainText("Diferença");
+ await expect(page.locator(".lastCash")).toContainText("1,00");
+ await expect(page.getByRole("button",{name:"Abrir caixa de teste"})).toBeVisible();
+});
