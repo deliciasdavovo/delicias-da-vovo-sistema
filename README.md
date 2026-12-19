@@ -8,9 +8,10 @@ Código da demonstração para a futura operação da Delícias da Vovó (Matriz
 
 A interface é publicada automaticamente pelo workflow `Publicar demonstração no GitHub Pages`, com **GitHub Actions** selecionado como fonte em Settings → Pages. O endereço acima é da demonstração pública, sem dados reais.
 
-## Demonstração 0.5
+## Demonstração 0.6
 
-- Interface web responsiva com painel de vendas, frente de caixa, catálogo e central fiscal.
+- Sistema visual próprio em bordô e creme, navegação gerencial/atendimento/administração, painel com indicadores, filtros de período, histórico e composição de pagamento. A amostra ilustrativa é isolada de toda a operação real.
+- Frente de caixa com consulta tabular ou em grade, código de produto, total destacado, resumo e atalhos de operação.
 - Busca de produtos, seleção por categoria, ajustes de quantidade, cálculo em centavos, pagamento simulado e histórico separado por unidade no navegador.
 - Comandas numeradas por unidade, lançamentos por setor (mesa, balcão, buffet apenas por unidade no protótipo), fechamento simulado e histórico local. Painel por horário e método de pagamento baseado nos registros de teste.
 - Encomendas locais de teste: cliente fictício, produção e retirada/entrega em horários distintos, itens com observação, orçamento, fluxo de status e layout interno para impressão. Sem cobrança, estoque ou fiscal integrados.
