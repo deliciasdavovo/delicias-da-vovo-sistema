@@ -2,12 +2,13 @@
 
 Monorepo privado para a operação da Delícias da Vovó (Matriz e Vila Nova), em Itu/SP.
 
-## Demonstração 0.3
+## Demonstração 0.4
 
 - Interface web responsiva com painel de vendas, frente de caixa, catálogo e central fiscal.
 - Busca de produtos, seleção por categoria, ajustes de quantidade, cálculo em centavos, pagamento simulado e histórico separado por unidade no navegador.
 - Comandas numeradas por unidade, lançamentos por setor (mesa, balcão, buffet apenas por unidade no protótipo), fechamento simulado e histórico local. Painel por horário e método de pagamento baseado nos registros de teste.
 - Encomendas locais de teste: cliente fictício, produção e retirada/entrega em horários distintos, itens com observação, orçamento, fluxo de status e layout interno para impressão. Sem cobrança, estoque ou fiscal integrados.
+- Relatórios locais de vendas: período, ranking Top 10/20/50, curva ABC baseada na receita, clientes fictícios no checkout e simulação matemática de reajuste sem alterar preços.
 - Preços fictícios. Nenhuma cobrança, impressão ou emissão fiscal real.
 - Núcleo TypeScript testável e migração SQL inicial isolada (sem conexão com Supabase).
 - Esqueleto do módulo fiscal PHP para consultar o status da NFC-e em homologação e diretórios planejados para desktop/mobile.

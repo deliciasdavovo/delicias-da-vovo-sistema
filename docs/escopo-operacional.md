@@ -27,7 +27,7 @@ Referências de produto: vídeo explicativo e fotos de telas enviados pela gesto
 | Produtos e estoque | Cadastro, unidade de medida, NCM e tributação, entrada por compra/XML, saídas, perdas, inventário, transferências | Catálogo fictício |
 | Fichas técnicas | Ingredientes e rendimentos, custos, baixa de insumos, planejamento de produção | Planejado |
 | Financeiro | Conferência por caixa e forma, contas a pagar/receber, conciliação, fluxo de caixa, DRE | Planejado |
-| Relatórios | Vendas por produto/hora, margem, curva ABC, cancelamentos, perdas, comparação entre unidades | Vendas por hora e valores por pagamento locais |
+| Relatórios | Vendas por produto/hora, margem, curva ABC, cancelamentos, perdas, comparação entre unidades | Vendas por hora, pagamentos, ranking de produtos e clientes de teste, curva ABC e simulador de reajuste locais |
 | Pessoas | Simulação de cobertura por hora em relação ao histórico, escala, custo | Planejado |
 
 ## Experiência visual
@@ -48,3 +48,10 @@ Interface original, com verde-mata da identidade da Delícias da Vovó, branco/c
 Referência adicional (Reel Chef à Chef de ~47s, enviado em 19/12/2026): durante a conversa aparece a demanda de encomenda de bolo com especificações e retirada agendada. A demonstração mostra dois horários (produção e entrega/retirada), cliente, condição comercial, itens e ações de impressão, orçamento e solicitação fiscal. Não concluímos como funciona internamente o faturamento ou a baixa de estoque pelo vídeo.
 
 Fluxo próprio: orçamento editável → confirmação → produção → pronto → entrega/retirada. Retorno à fase de orçamento antes de iniciar a produção. Cancelamento explícito e registro do histórico de status. Cada item guarda preço, quantidade e observações personalizadas; a equipe tem uma impressão interna da encomenda, identificada como não fiscal. Na versão de teste os produtos são fictícios, quantidades inteiras, datas locais de São Paulo, condição de pagamento declarada (não quitada), sem frete, integração com estoque, faturamento, envio por WhatsApp ou dados reais de clientes. Em produção, exigir autenticação e auditoria, controle de concorrência, reserva de ingredientes e capacidade de produção, confirmação de pagamento/entrada, emissão fiscal idempotente, permissão de cancelamento, informações por setor, e tratamento seguro dos dados pessoais de clientes.
+
+
+## Inteligência comercial
+
+Referência adicional: Reel de ~35 segundos enviado pela gestora, demonstração de ranking dos produtos e clientes com faturamento, quantidade, participação, ticket médio e discussão sobre impacto do preço em itens de alto giro. Não é prova de que um aumento de preço sempre aumentará receita: demanda, concorrência, custos e impostos podem mudar.
+
+Requisitos próprios: filtros de período e unidade, ranking Top 10/20/50 por faturamento ou quantidade, participação sobre o total completo (não apenas o ranking limitado), curva ABC sobre receita acumulada e clientes por vendas/ticket. Classificação ABC no protótipo mantém o item que cruza a faixa de 80%/95% na classe anterior. Simulação de reajuste calcula cenário matemático sobre faturamento histórico com volume constante, sem modificar o catálogo nem prever margem ou demanda. Dados de clientes no checkout são identidades fictícias selecionáveis; venda anônima agrupa como consumidor não identificado. Encomendas ainda não entram nos relatórios porque não representam vendas ou pagamentos efetivos. Na versão real, quantidades de itens em kg/unidades, cadastro de clientes, receita líquida, descontos/devoluções, custo, margem, rastreio e filtros de unidade deverão ser tratados pelo backend.

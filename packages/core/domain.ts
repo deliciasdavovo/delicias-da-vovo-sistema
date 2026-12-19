@@ -5,7 +5,9 @@ export type Sector = "Mesa" | "Balcão" | "Buffet";
 export type CartItem = { product: Product; qty: number; sector?: Sector };
 export type Ticket = { id: string; number: string; unit: Unit; openedAt: string; items: CartItem[] };
 export type DemoState = { sales: Sale[]; tickets: Ticket[] };
-export type Sale = { id: string; unit: Unit; at: string; items: CartItem[]; method: Payment; total: number; fiscalStatus: "DEMO_NAO_FISCAL"; ticketNumber?: string };
+export const demoCustomers = ["Consumidor não identificado", "Cliente teste A", "Cliente teste B", "Empresa teste"] as const;
+export type DemoCustomer = typeof demoCustomers[number];
+export type Sale = { id: string; unit: Unit; at: string; items: CartItem[]; method: Payment; total: number; fiscalStatus: "DEMO_NAO_FISCAL"; ticketNumber?: string; customer?: DemoCustomer };
 
 export const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
 export const normalize = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -25,9 +27,9 @@ export function changeQty(items: readonly CartItem[], id: string, delta: number)
   if (!Number.isSafeInteger(delta)) throw new Error("Quantidade inválida");
   return items.map(i => i.product.id === id ? { ...i, qty: i.qty + delta } : i).filter(i => i.qty > 0);
 }
-export function createDemoSale(id: string, unit: Unit, items: readonly CartItem[], method: Payment, at: string): Sale {
+export function createDemoSale(id: string, unit: Unit, items: readonly CartItem[], method: Payment, at: string, customer?: DemoCustomer): Sale {
   if (!items.length) throw new Error("Carrinho vazio");
-  return { id, unit, at, method, items: items.map(i => ({ product: { ...i.product }, qty: i.qty, sector: i.sector })), total: cartTotal(items), fiscalStatus: "DEMO_NAO_FISCAL" };
+  return { id, unit, at, method, customer, items: items.map(i => ({ product: { ...i.product }, qty: i.qty, sector: i.sector })), total: cartTotal(items), fiscalStatus: "DEMO_NAO_FISCAL" };
 }
 
 export function openTicket(tickets: readonly Ticket[], unit: Unit, number: string, id: string, at: string): Ticket {
@@ -45,9 +47,9 @@ export function changeTicketQty(items: readonly CartItem[], id: string, sector: 
   if (!Number.isSafeInteger(delta)) throw new Error("Quantidade inválida");
   return items.map(i => i.product.id === id && i.sector === sector ? { ...i, qty: i.qty + delta } : i).filter(i => i.qty > 0);
 }
-export function settleTicket(state: DemoState, ticketId: string, unit: Unit, saleId: string, method: Payment, at: string): DemoState {
+export function settleTicket(state: DemoState, ticketId: string, unit: Unit, saleId: string, method: Payment, at: string, customer?: DemoCustomer): DemoState {
   const ticket = state.tickets.find(t => t.id === ticketId && t.unit === unit);
   if (!ticket) throw new Error("Comanda não encontrada nesta unidade.");
-  const sale = { ...createDemoSale(saleId, unit, ticket.items, method, at), ticketNumber: ticket.number };
+  const sale = { ...createDemoSale(saleId, unit, ticket.items, method, at, customer), ticketNumber: ticket.number };
   return { sales: [sale, ...state.sales], tickets: state.tickets.filter(t => t.id !== ticketId) };
 }

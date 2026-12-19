@@ -1,0 +1,21 @@
+import {test,expect} from "@playwright/test";
+test("ranking, clientes fictícios e simulação respeitam a unidade",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Abrir frente de caixa"}).click();
+ await page.getByRole("textbox",{name:"Pesquisar produtos"}).fill("cafe");
+ const cafe=page.locator(".productGrid").getByRole("button",{name:/Café expresso/i});
+ await cafe.click();await cafe.click();
+ await page.getByRole("button",{name:"Finalizar venda de teste"}).click();
+ await page.getByLabel("Cliente de teste").selectOption("Cliente teste A");
+ await page.getByRole("button",{name:"Confirmar simulação"}).click();
+ await page.getByRole("button",{name:"Relatórios",exact:true}).click();
+ await expect(page.locator(".reportMetrics")).toContainText("13,00");
+ await expect(page.getByRole("table").first()).toContainText("Café expresso");
+ await expect(page.getByRole("table").last()).toContainText("Cliente teste A");
+ await page.getByLabel("Reajuste (%)").fill("10");
+ await expect(page.locator(".simResult")).toContainText("14,30");
+ await expect(page.locator(".simResult")).toContainText("1,30");
+ await page.getByLabel("Unidade").selectOption("Vila Nova");
+ await expect(page.locator(".reportMetrics")).toContainText("0,00");
+ await expect(page.getByRole("table")).toHaveCount(0);
+});
