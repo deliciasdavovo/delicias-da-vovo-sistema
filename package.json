@@ -1,0 +1,21 @@
+{
+  "name": "delicias-da-vovo-sistema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @vovo/web",
+    "build": "npm run build -w @vovo/web",
+    "test": "node --test packages/core/*.test.ts",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}

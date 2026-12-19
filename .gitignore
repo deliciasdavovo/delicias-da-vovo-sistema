@@ -1,0 +1,17 @@
+node_modules/
+dist/
+vendor/
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+*.sqlite*
+storage/
+.idea/
+.DS_Store
+
+playwright-report/
+test-results/

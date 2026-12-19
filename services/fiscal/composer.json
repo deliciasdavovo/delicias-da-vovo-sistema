@@ -1,0 +1,6 @@
+{
+  "name": "deliciasdavovo/fiscal",
+  "description": "Consulta de status da SEFAZ-SP em homologação. Sem emissão fiscal.",
+  "type": "project",
+  "require": { "php": "^8.2", "ext-dom": "*", "ext-openssl": "*", "ext-simplexml": "*", "ext-soap": "*", "ext-curl": "*", "nfephp-org/sped-nfe": "5.2.12" }
+}

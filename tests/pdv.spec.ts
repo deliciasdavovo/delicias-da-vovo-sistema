@@ -1,0 +1,34 @@
+import { expect, test } from "@playwright/test";
+test("registra venda simulada e isola histórico por unidade", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button", {name: "Abrir frente de caixa"}).click();
+  await page.getByRole("textbox", {name: "Pesquisar produtos"}).fill("cafe");
+  const cafe = page.getByRole("button", {name:/Café expresso/i});
+  await cafe.click();
+  await cafe.click();
+  await expect(page.locator(".cart .total")).toContainText(/13,00/);
+  await page.getByRole("button", {name:"Finalizar venda de teste"}).click();
+  const dialog=page.getByRole("dialog");
+  await dialog.getByRole("button",{name:"Crédito"}).click();
+  await dialog.getByRole("button",{name:"Confirmar simulação"}).click();
+  await expect(page.getByRole("status")).toContainText("Nenhum documento fiscal foi emitido");
+  await page.getByRole("button",{name:"Vendas",exact:true}).click();
+  await expect(page.getByRole("table")).toContainText("Crédito");
+  await expect(page.getByRole("table")).toContainText("Não fiscal");
+  await page.getByLabel("Unidade").selectOption("Vila Nova");
+  await expect(page.getByText("Nenhuma venda demonstrativa")).toBeVisible();
+  await page.getByLabel("Unidade").selectOption("Matriz");
+  await expect(page.getByRole("table")).toContainText(/13,00/);
+  await page.reload();
+  await expect(page.getByRole("table")).toContainText(/13,00/);
+});
+test("menu móvel funciona sem rolagem horizontal", async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.getByRole("button",{name:"Abrir menu"}).click();
+  await page.getByRole("button",{name:"Central fiscal"}).click();
+  await expect(page.getByRole("heading",{name:"Central fiscal"})).toBeVisible();
+  await expect(page.getByText("Bloqueada",{exact:true})).toBeVisible();
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
+  expect(overflow).toBe(false);
+});
