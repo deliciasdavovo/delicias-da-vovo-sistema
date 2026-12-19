@@ -1,6 +1,12 @@
 # Delícias da Vovó — Sistema de gestão
 
-Monorepo privado para a operação da Delícias da Vovó (Matriz e Vila Nova), em Itu/SP.
+Código da demonstração para a futura operação da Delícias da Vovó (Matriz e Vila Nova), em Itu/SP.
+
+## Acessar a demonstração online
+
+[**Abrir o Sistema Delícias da Vovó**](https://deliciasdavovo.github.io/delicias-da-vovo-sistema/)
+
+A interface é publicada automaticamente pelo workflow `Publicar demonstração no GitHub Pages`, com **GitHub Actions** selecionado como fonte em Settings → Pages. O endereço acima é da demonstração pública, sem dados reais.
 
 ## Demonstração 0.5
 
