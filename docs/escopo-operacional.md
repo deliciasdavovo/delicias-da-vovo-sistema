@@ -22,6 +22,7 @@ Referências de produto: vídeo explicativo e fotos de telas enviados pela gesto
 | Balanças | Peso, tara, preço por kg, etiqueta/código de barras, integração conforme modelos disponíveis | Planejado, sem cálculo por peso |
 | Totem | Consulta de comanda, pagamento, comprovantes, controle de acesso do gerente e monitoramento | Planejado |
 | Delivery | Pedidos próprios, integração autorizada com iFood, expedição | Planejado |
+| Encomendas | Orçamento, cliente, produtos e detalhes, horários independentes de produção e entrega/retirada, ordem interna e solicitação fiscal, condições de pagamento | Protótipo local com agenda, orçamento, status e impressão pelo navegador; sem integração financeira/fiscal/estoque |
 | Fiscal | NFC-e e NF-e, eventos, XML, contingência, impressão do documento auxiliar, regras de SP e validação contábil | Estrutura inicial, não conectado/emite |
 | Produtos e estoque | Cadastro, unidade de medida, NCM e tributação, entrada por compra/XML, saídas, perdas, inventário, transferências | Catálogo fictício |
 | Fichas técnicas | Ingredientes e rendimentos, custos, baixa de insumos, planejamento de produção | Planejado |
@@ -40,3 +41,10 @@ Interface original, com verde-mata da identidade da Delícias da Vovó, branco/c
 - Definir modelos de impressora, balança, scanner, TEF/adquirente e tipos de pagamento; testar em bancada e piloto.
 - Motor fiscal homologado e validado pela contabilidade, segredos protegidos, autorização/rejeição/timeout/contingência, guarda e consulta de XML.
 - Começar com uma estação/caixa de uma unidade e manter o sistema atual enquanto se testa.
+
+
+## Encomendas e agenda de produção
+
+Referência adicional (Reel Chef à Chef de ~47s, enviado em 19/12/2026): durante a conversa aparece a demanda de encomenda de bolo com especificações e retirada agendada. A demonstração mostra dois horários (produção e entrega/retirada), cliente, condição comercial, itens e ações de impressão, orçamento e solicitação fiscal. Não concluímos como funciona internamente o faturamento ou a baixa de estoque pelo vídeo.
+
+Fluxo próprio: orçamento editável → confirmação → produção → pronto → entrega/retirada. Retorno à fase de orçamento antes de iniciar a produção. Cancelamento explícito e registro do histórico de status. Cada item guarda preço, quantidade e observações personalizadas; a equipe tem uma impressão interna da encomenda, identificada como não fiscal. Na versão de teste os produtos são fictícios, quantidades inteiras, datas locais de São Paulo, condição de pagamento declarada (não quitada), sem frete, integração com estoque, faturamento, envio por WhatsApp ou dados reais de clientes. Em produção, exigir autenticação e auditoria, controle de concorrência, reserva de ingredientes e capacidade de produção, confirmação de pagamento/entrada, emissão fiscal idempotente, permissão de cancelamento, informações por setor, e tratamento seguro dos dados pessoais de clientes.

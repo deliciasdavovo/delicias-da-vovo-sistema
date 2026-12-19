@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Building2, CheckCircle2, ChevronDown, CircleAlert, ClipboardList, Coffee, FileCheck2, Grid2X2, LayoutDashboard, Minus, Plus, Search, ShoppingBag, Trash2, Wallet, X, Menu, Ticket as TicketIcon, ChartColumnIncreasing, CreditCard } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, ChevronDown, CircleAlert, ClipboardList, Coffee, FileCheck2, Grid2X2, LayoutDashboard, Minus, Plus, Search, ShoppingBag, Trash2, Wallet, X, Menu, Ticket as TicketIcon, ChartColumnIncreasing, CreditCard, CalendarDays } from "lucide-react";
 import { addProduct, addTicketProduct, cartTotal, changeQty, changeTicketQty, createDemoSale, money, normalize, openTicket, settleTicket } from "../../../packages/core/domain.ts";
 import type { CartItem, DemoState, Payment, Sale, Sector, Unit } from "../../../packages/core/domain.ts";
 import { products } from "./demo";
+import Orders from "./Orders";
 
 const nav = [
   { id: "overview", name: "Visão geral", icon: LayoutDashboard },
   { id: "pdv", name: "Frente de caixa", icon: ShoppingBag },
   { id: "tickets", name: "Comandas", icon: TicketIcon },
+  { id: "orders", name: "Encomendas", icon: CalendarDays },
   { id: "sales", name: "Vendas", icon: ClipboardList },
   { id: "products", name: "Produtos", icon: Grid2X2 },
   { id: "fiscal", name: "Central fiscal", icon: FileCheck2 }
@@ -91,7 +93,7 @@ export default function App() {
       <div className="brand"><div className="brandIcon"><Coffee size={24}/></div><div><strong>Delícias da Vovó</strong><span>Sistema de gestão</span></div></div>
       <div className="navLabel">OPERAÇÃO</div>
       <nav>{nav.map(({id,name,icon:Icon})=><button key={id} onClick={()=>go(id)} className={page===id?"active":""} aria-current={page===id?"page":undefined}><Icon size={19}/>{name}</button>)}</nav>
-      <div className="sideBottom"><span className="demoDot"/>Ambiente demonstrativo<span>v0.2</span></div>
+      <div className="sideBottom"><span className="demoDot"/>Ambiente demonstrativo<span>v0.3</span></div>
     </aside>
     {mobileMenu&&<button aria-label="Fechar menu" className="backdrop" onClick={()=>setMobileMenu(false)}/>}
     <div className="workspace">
@@ -116,6 +118,7 @@ export default function App() {
           <div className="total"><span>Total</span><strong>{money(total)}</strong></div><button className="primary full" disabled={!cart.length} onClick={()=>{setMethod("Pix");setCheckout(true);}}>{activeTicket?"Fechar comanda (teste)":"Finalizar venda de teste"} <ArrowRight size={18}/></button></aside></div>
         </>}
         {page==="tickets"&&<><div className="heading"><div><h1>Comandas</h1><p>{unit} · {unitTickets.length} em aberto</p></div></div><section className="panel ticketOpen"><div><h2>Abrir comanda</h2><p>Digite o número da ficha que acompanha o consumo.</p></div><form className="openTicketForm" onSubmit={e=>{e.preventDefault();startTicket();}}><label htmlFor="ticketNumber" className="sr">Número da comanda</label><input id="ticketNumber" value={ticketNumber} inputMode="numeric" maxLength={6} placeholder="Ex.: 027" onChange={e=>{setTicketNumber(e.target.value);setTicketError("");}}/><button className="primary" type="submit"><Plus size={18}/> Abrir</button></form>{ticketError&&<p className="ticketError" role="alert">{ticketError}</p>}</section><div className="ticketGrid">{unitTickets.map(t=><button key={t.id} className="ticketCard" onClick={()=>{setActiveTicketId(t.id);setSector("Mesa");go("pdv");}}><div><TicketIcon size={21}/><span className="tag">Em aberto</span></div><h2>Comanda {t.number}</h2><p>{t.items.reduce((sum,i)=>sum+i.qty,0)} itens · {dateLabel(t.openedAt)}</p><div><strong>{money(cartTotal(t.items))}</strong><ArrowRight size={18}/></div></button>)}</div>{!unitTickets.length&&<div className="panel empty"><TicketIcon size={32}/><strong>Nenhuma comanda aberta</strong><p>Abra uma ficha para lançar os consumos dos setores.</p></div>}</>}
+        {page==="orders"&&<Orders key={unit} unit={unit}/>}
         {page==="sales"&&<><div className="heading"><div><h1>Vendas</h1><p>Histórico local de testes · {unit}</p></div><button className="primary" onClick={()=>{setActiveTicketId(null);go("pdv");}}>Nova venda <Plus size={18}/></button></div><section className="panel">{saleRows(unitSales)}</section></>}
         {page==="products"&&<><div className="heading"><div><h1>Produtos</h1><p>Catálogo demonstrativo com preços fictícios.</p></div></div><section className="panel"><div className="panelHead"><div className="search compact"><Search size={18}/><input aria-label="Pesquisar catálogo" placeholder="Buscar produto..." value={query} onChange={e=>setQuery(e.target.value)}/></div></div><div className="tableWrap"><table><thead><tr><th>Código</th><th>Produto</th><th>Categoria</th><th className="right">Preço de exemplo</th></tr></thead><tbody>{filtered.map(p=><tr key={p.id}><td>{p.id}</td><td>{p.name}</td><td>{p.category}</td><td className="right value">{money(p.cents)}</td></tr>)}</tbody></table>{!filtered.length&&<p className="noResults">Nenhum produto encontrado.</p>}</div></section></>}
         {page==="fiscal"&&<><div className="heading"><div><h1>Central fiscal</h1><p>Configuração por estabelecimento · {unit}</p></div><span className="tag warning">Não conectada</span></div><div className="fiscalGrid"><section className="panel"><div className="panelHead"><h2>Preparação para homologação</h2></div><div className="checklist">{["CNPJ e inscrição estadual confirmados","Credenciamento na SEFAZ confirmado","Certificado A1 instalado no servidor fiscal","Cadastro fiscal validado pela contabilidade","Teste de status da SEFAZ realizado","Emissão e cancelamento em homologação validados"].map(t=><div key={t}><span className="unchecked"/><span>{t}</span><span className="muted">Pendente</span></div>)}</div></section><section className="panel"><div className="panelHead"><h2>Ambiente fiscal</h2></div><div className="fiscalInfo"><p><strong>UF</strong><span>São Paulo</span></p><p><strong>Documentos planejados</strong><span>NF-e 55 · NFC-e 65</span></p><p><strong>Modo</strong><span>Homologação (futuro)</span></p><p><strong>Emissão em produção</strong><span>Bloqueada</span></p><div className="notice"><CircleAlert size={18}/>Configure o certificado somente no servidor fiscal. Nunca na interface web ou no GitHub.</div></div></section></div></>}
