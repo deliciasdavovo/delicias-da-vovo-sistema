@@ -2,10 +2,11 @@
 
 Monorepo privado para a operação da Delícias da Vovó (Matriz e Vila Nova), em Itu/SP.
 
-## Primeiro incremento — demonstração 0.1
+## Demonstração 0.2
 
 - Interface web responsiva com painel de vendas, frente de caixa, catálogo e central fiscal.
 - Busca de produtos, seleção por categoria, ajustes de quantidade, cálculo em centavos, pagamento simulado e histórico separado por unidade no navegador.
+- Comandas numeradas por unidade, lançamentos por setor (mesa, balcão, buffet apenas por unidade no protótipo), fechamento simulado e histórico local. Painel por horário e método de pagamento baseado nos registros de teste.
 - Preços fictícios. Nenhuma cobrança, impressão ou emissão fiscal real.
 - Núcleo TypeScript testável e migração SQL inicial isolada (sem conexão com Supabase).
 - Esqueleto do módulo fiscal PHP para consultar o status da NFC-e em homologação e diretórios planejados para desktop/mobile.
@@ -32,4 +33,4 @@ npm run test:e2e
 
 Não envie certificados A1/PFX, senhas, CSC, XML de clientes ou chaves privadas para o GitHub. Não use este protótipo para vendas reais. A consulta fiscal deve rodar em ambiente de homologação no servidor (veja [serviço fiscal](services/fiscal/README.md)). O módulo fiscal não está integrado à interface e nenhuma emissão foi implementada.
 
-Veja [arquitetura e próximos marcos](docs/architecture.md). Aplicativos desktop, Android e iOS, integração com equipamentos, estoque, autenticação e persistência compartilhada são próximas etapas, não recursos prontos.
+Veja [arquitetura e próximos marcos](docs/architecture.md) e [escopo operacional](docs/escopo-operacional.md). Aplicativos desktop, Android e iOS, integração com equipamentos, estoque, autenticação e persistência compartilhada são próximas etapas, não recursos prontos.

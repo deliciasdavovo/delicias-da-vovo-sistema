@@ -3,7 +3,7 @@ test("registra venda simulada e isola histórico por unidade", async ({page}) =>
   await page.goto("/");
   await page.getByRole("button", {name: "Abrir frente de caixa"}).click();
   await page.getByRole("textbox", {name: "Pesquisar produtos"}).fill("cafe");
-  const cafe = page.getByRole("button", {name:/Café expresso/i});
+  const cafe = page.locator(".productGrid").getByRole("button", {name:/Café expresso/i});
   await cafe.click();
   await cafe.click();
   await expect(page.locator(".cart .total")).toContainText(/13,00/);
@@ -31,4 +31,32 @@ test("menu móvel funciona sem rolagem horizontal", async ({page}) => {
   await expect(page.getByText("Bloqueada",{exact:true})).toBeVisible();
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
   expect(overflow).toBe(false);
+});
+
+test("comanda reúne lançamentos de setores e permanece aberta após recarregar", async ({page}) => {
+  await page.goto("/");
+  await page.getByRole("button",{name:"Comandas",exact:true}).click();
+  await page.getByLabel("Número da comanda").fill("027");
+  await page.getByRole("button",{name:"Abrir",exact:true}).click();
+  const cafe=page.locator(".productGrid").getByRole("button",{name:/Café expresso/i});
+  await cafe.click();
+  await page.getByRole("button",{name:"Balcão",exact:true}).click();
+  await cafe.click();
+  await expect(page.locator(".cart .total")).toContainText(/13,00/);
+  await page.reload();
+  await page.getByRole("button",{name:"Comandas",exact:true}).click();
+  await page.getByRole("button",{name:/Comanda 027/}).click();
+  await expect(page.locator(".cartItems")).toContainText("Mesa");
+  await expect(page.locator(".cartItems")).toContainText("Balcão");
+  await page.getByLabel("Unidade").selectOption("Vila Nova");
+  await page.getByRole("button",{name:"Comandas",exact:true}).first().click();
+  await expect(page.getByText("Nenhuma comanda aberta")).toBeVisible();
+  await page.getByLabel("Unidade").selectOption("Matriz");
+  await page.getByRole("button",{name:/Comanda 027/}).click();
+  await page.getByRole("button",{name:"Fechar comanda (teste)"}).click();
+  await page.getByRole("button",{name:"Confirmar simulação"}).click();
+  await page.getByRole("button",{name:"Vendas",exact:true}).click();
+  await expect(page.getByRole("table")).toContainText("Comanda 027");
+  await page.getByRole("button",{name:"Comandas",exact:true}).click();
+  await expect(page.getByText("Nenhuma comanda aberta")).toBeVisible();
 });
